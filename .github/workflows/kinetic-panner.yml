@@ -3,6 +3,9 @@ on:
   push:
     paths: ['kinetic-panner/**', '.github/workflows/kinetic-panner.yml']
   workflow_dispatch:
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
@@ -26,9 +29,30 @@ jobs:
         run: |
           killall -9 AudioComponentRegistrar || true
           auval -v aufx Kpan Audt
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist
+          cd build/KineticPanner_artefacts/Release
+          ditto -c -k --keepParent "AU/Kinetic Panner.component" ../../../dist/KineticPanner-mac-AU.zip
+          ditto -c -k --keepParent "VST3/Kinetic Panner.vst3" ../../../dist/KineticPanner-mac-VST3.zip
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path "build/KineticPanner_artefacts/Release/VST3/Kinetic Panner.vst3" -DestinationPath dist/KineticPanner-windows-VST3.zip
+      - name: Publish to the "kinetic-panner-latest" release
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view kinetic-panner-latest >/dev/null 2>&1 || \
+            gh release create kinetic-panner-latest --title "Kinetic Panner (latest build)" \
+              --notes "Built automatically from main. See kinetic-panner/README.md for install steps." --latest
+          gh release upload kinetic-panner-latest dist/*.zip --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: KineticPanner-${{ matrix.os }}
-          path: |
-            kinetic-panner/build/KineticPanner_artefacts/Release/VST3
-            kinetic-panner/build/KineticPanner_artefacts/Release/AU
+          path: kinetic-panner/dist/*.zip

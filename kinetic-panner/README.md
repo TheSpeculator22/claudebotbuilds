@@ -33,7 +33,23 @@ optional stereo sidechain.
 The display shows the energy meter on the left, each channel's path as a rail (hollow dot = start,
 filled = end), and the live position of each channel with a short trail.
 
-## Installing in Logic (macOS)
+## Installing in Logic (macOS), the quick way
+
+Every push to `main` publishes ready-built plugins to the
+[kinetic-panner-latest release](https://github.com/TheSpeculator22/claudebotbuilds/releases/tag/kinetic-panner-latest).
+To install the Audio Unit, quit Logic, open Terminal and paste:
+
+```sh
+curl -fL -o /tmp/KineticPanner-mac-AU.zip https://github.com/TheSpeculator22/claudebotbuilds/releases/download/kinetic-panner-latest/KineticPanner-mac-AU.zip && mkdir -p ~/Library/Audio/Plug-Ins/Components && rm -rf ~/Library/Audio/Plug-Ins/Components/"Kinetic Panner.component" && ditto -x -k /tmp/KineticPanner-mac-AU.zip ~/Library/Audio/Plug-Ins/Components/ && killall -9 AudioComponentRegistrar 2>/dev/null; echo "Installed Kinetic Panner"
+```
+
+Run the same line again to update to a newer build. Then open Logic and find it under
+**Audio FX > Audio Units > Audio Tools > Kinetic Panner**.
+
+(If you download the zip in a browser instead, macOS quarantines it and Logic won't load it.
+Clear that with `xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Kinetic Panner.component"`.)
+
+## Building it yourself on macOS
 
 1. Open Terminal, `cd` into this folder, and run `bash build-mac.sh`.
 2. The first time, macOS may ask to install the **Command Line Tools**. Click Install, wait, then run the script again.
