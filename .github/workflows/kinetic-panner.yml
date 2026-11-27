@@ -1,0 +1,33 @@
+name: Kinetic Panner
+on:
+  push:
+    paths: ['kinetic-panner/**', '.github/workflows/kinetic-panner.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: kinetic-panner
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test DSP
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Validate AU (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Kpan Audt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KineticPanner-${{ matrix.os }}
+          path: |
+            kinetic-panner/build/KineticPanner_artefacts/Release/VST3
+            kinetic-panner/build/KineticPanner_artefacts/Release/AU
